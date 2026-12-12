@@ -120,7 +120,11 @@ def write_entry(output_path, entry):
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
             handle.write(entry)
+        # mkstemp creates mode 0600; the grader reads entry.txt as
+        # another user, so make it world-readable before the rename.
+        os.chmod(temp_name, 0o644)
         os.replace(temp_name, output_path)
+        os.chmod(output_path, 0o644)
     except BaseException:
         try:
             os.unlink(temp_name)
